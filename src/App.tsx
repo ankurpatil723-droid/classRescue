@@ -3,6 +3,7 @@ import { CheckCircle2, Info, X } from "lucide-react";
 import { AuthScreen } from "./components/AuthScreen";
 import { DisruptionHistory } from "./components/DisruptionHistory";
 import { Header } from "./components/Header";
+import { LandingPage } from "./components/landing/LandingPage";
 import { ManualTimetableModal } from "./components/ManualTimetableModal";
 import { MessagePanel } from "./components/MessagePanel";
 import { ResourcesDrawer } from "./components/ResourcesDrawer";
@@ -105,6 +106,7 @@ import { validateTimetable } from "./lib/validator";
 
     export default function App() {
       const [user, setUser] = useState<AuthUser | null>(() => getCurrentSession());
+      const [showAuth, setShowAuth] = useState(false);
       const [state, setState] = useState<AppState>(() => {
         const existing = getCurrentSession();
         return existing ? loadStateForUser(existing.email) : createDefaultState();
@@ -164,6 +166,7 @@ import { validateTimetable } from "./lib/validator";
     const handleAuthenticated = useCallback(
       (authUser: AuthUser) => {
         setUser(authUser);
+        setShowAuth(false);
         setState(loadStateForUser(authUser.email));
         setProposal(null);
         setClarification(null);
@@ -177,6 +180,7 @@ import { validateTimetable } from "./lib/validator";
     const handleSignOut = useCallback(() => {
       clearSession();
       setUser(null);
+      setShowAuth(false);
       setProposal(null);
       setClarification(null);
       setError(null);
@@ -454,13 +458,32 @@ import { validateTimetable } from "./lib/validator";
   );
 
   if (!user) {
-    return <AuthScreen onAuthenticated={handleAuthenticated} />;
+    if (!showAuth) {
+      return (
+        <LandingPage
+          onLoginClick={() => setShowAuth(true)}
+          onJoinClick={() => setShowAuth(true)}
+        />
+      );
+    }
+    return (
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setShowAuth(false)}
+          className="fixed left-4 top-4 z-50 rounded-[4px] border border-[var(--primary)] bg-[var(--card-bg)] px-3.5 py-1.5 text-xs font-bold text-[var(--heading)] shadow-sm hover:bg-[var(--hero-bg)]/60"
+        >
+          ← Back to Home
+        </button>
+        <AuthScreen onAuthenticated={handleAuthenticated} />
+      </div>
+    );
   }
 
   const hasChanges = state.history.length > 0 || state.disruptions.length > 0;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <div className="flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--heading)]">
       <Header
         todayLabel={todayLabel}
         user={user}
@@ -474,7 +497,7 @@ import { validateTimetable } from "./lib/validator";
         onSignOut={handleSignOut}
       />
 
-      <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           {/* Left column: Message Panel + Result Panel */}
           <div className="space-y-5 lg:col-span-5">
@@ -534,12 +557,21 @@ import { validateTimetable } from "./lib/validator";
         config={state.scheduleConfig}
       />
 
+      <footer className="mt-10 border-t border-[#EFE9D8] bg-[var(--card-bg)]">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-2 px-4 py-5 text-xs text-[var(--body-text)] sm:flex-row sm:items-center sm:px-6">
+          <p className="font-bold text-[var(--heading)]">
+            Class<span className="text-[var(--primary)]">Rescue</span> · Fix today&apos;s timetable in seconds
+          </p>
+          <p>Deterministic scheduling &amp; 6-rule clash validation</p>
+        </div>
+      </footer>
+
       {/* Toast */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-2.5 rounded-xl border border-slate-200 bg-[#0F172A] px-4 py-3 text-sm font-medium text-white shadow-lg animate-fade-in"
+          className="fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-2.5 rounded-[4px] border border-[#EFE9D8] bg-[var(--heading)] px-4 py-3 text-sm font-semibold text-white shadow-lg animate-fade-in"
         >
           {toast.tone === "success" ? (
             <CheckCircle2

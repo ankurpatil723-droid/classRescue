@@ -5,37 +5,31 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["Open Sans", "system-ui", "-apple-system", "sans-serif"],
       },
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
         primary: {
-          DEFAULT: "#1D4ED8",
-          foreground: "#FFFFFF",
+          DEFAULT: "var(--primary)",
+          foreground: "var(--heading)",
         },
+        heading: "var(--heading)",
+        "body-text": "var(--body-text)",
+        "hero-bg": "var(--hero-bg)",
+        "page-bg": "var(--page-bg)",
+        "card-bg": "var(--card-bg)",
         accent: {
-          DEFAULT: "#F97316",
+          DEFAULT: "var(--accent)",
           foreground: "#FFFFFF",
         },
-        border: "#E2E8F0",
-        card: {
-          DEFAULT: "#FFFFFF",
-          foreground: "#0F172A",
-        },
-        muted: {
-          DEFAULT: "#F1F5F9",
-          foreground: "#64748B",
-        },
+        border: "#EDE8D5",
       },
       borderRadius: {
-        xl: "12px",
-        lg: "10px",
-        md: "8px",
-        sm: "6px",
+        xl: "10px",
+        lg: "6px",
+        md: "4px",
+        sm: "4px",
       },
     },
   },
   plugins: [],
 };
-

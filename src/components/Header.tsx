@@ -37,29 +37,29 @@ export function Header({
   onSignOut,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-[#EFE9D8] bg-[var(--page-bg)]/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
           <Logo className="h-10 w-10 shrink-0" />
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
-                Class<span className="text-[#1D4ED8]">Rescue</span>
+              <h1 className="text-xl font-extrabold tracking-tight text-[var(--heading)] sm:text-2xl">
+                Class<span className="text-[var(--primary)]">Rescue</span>
               </h1>
-              <span className="hidden items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 sm:inline-flex">
-                <Calendar className="h-3.5 w-3.5 text-[#1D4ED8]" aria-hidden="true" />
+              <span className="hidden items-center gap-1 rounded-[4px] bg-[var(--hero-bg)] px-2.5 py-0.5 text-xs font-bold text-[var(--heading)] sm:inline-flex">
+                <Calendar className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
                 {todayLabel}
               </span>
             </div>
-            <p className="text-xs font-medium text-slate-600 sm:text-sm">
+            <p className="text-xs font-medium text-[var(--body-text)] sm:text-sm">
               Fix today&apos;s timetable in seconds
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 sm:hidden">
-            <Calendar className="h-3 w-3 text-[#1D4ED8]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--hero-bg)] px-2.5 py-1 text-xs font-bold text-[var(--heading)] sm:hidden">
+            <Calendar className="h-3 w-3 text-[var(--primary)]" aria-hidden="true" />
             {todayLabel}
           </span>
 
@@ -81,10 +81,10 @@ export function Header({
             onClick={onOpenDrawer}
             aria-label="Open free teachers and rooms drawer"
           >
-            <PanelRightOpen className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
+            <PanelRightOpen className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
             <span className="hidden sm:inline">Resources</span>
             {unavailableCount > 0 && (
-              <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-bold text-white">
+              <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] bg-[var(--accent)] px-1.5 text-[11px] font-bold text-white">
                 {unavailableCount}
               </span>
             )}
@@ -115,10 +115,10 @@ export function Header({
           </Button>
 
           <div
-            className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 md:inline-flex"
+            className="hidden items-center gap-1.5 rounded-[4px] border border-[#EFE9D8] bg-[var(--card-bg)] px-2.5 py-1 text-xs font-bold text-[var(--heading)] md:inline-flex"
             title={user.email}
           >
-            <UserCircle2 className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
+            <UserCircle2 className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
             <span className="max-w-[120px] truncate">{user.name}</span>
           </div>
 

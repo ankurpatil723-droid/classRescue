@@ -32,8 +32,8 @@ export function ResultPanel({
   const canApply = analysis.validation.valid && analysis.hasAnyActionableChange;
 
   return (
-    <Card className="border-2 border-[#1D4ED8]/30 bg-white shadow-md animate-fade-in">
-      <CardHeader className="border-b border-slate-100 pb-4">
+    <Card className="border-2 border-[var(--primary)]/40 bg-[var(--card-bg)] animate-fade-in">
+      <CardHeader className="border-b border-[#EFE9D8] pb-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <CardTitle className="text-lg">

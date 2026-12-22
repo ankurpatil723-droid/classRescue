@@ -3,23 +3,26 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[4px] text-sm font-bold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-[#1D4ED8] text-white hover:bg-[#1E40AF] shadow-sm",
-        accent: "bg-[#F97316] text-white hover:bg-[#EA580C] shadow-sm",
+        default:
+          "bg-[var(--primary)] text-[var(--heading)] hover:bg-[#e67700] shadow-sm hover:shadow",
+        accent:
+          "bg-[var(--accent)] text-white hover:bg-[#c93b40] shadow-sm hover:shadow",
         secondary:
-          "bg-slate-100 text-[#0F172A] hover:bg-slate-200 border border-slate-200",
+          "bg-[var(--hero-bg)] text-[var(--heading)] hover:bg-[#fae299] border border-[#f2d785]",
         outline:
-          "border border-slate-300 bg-white text-[#0F172A] hover:bg-slate-50",
-        ghost: "text-slate-700 hover:bg-slate-100 hover:text-[#0F172A]",
-        destructive: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
+          "border border-[var(--primary)] bg-[var(--card-bg)] text-[var(--heading)] hover:bg-[var(--hero-bg)]/50",
+        ghost:
+          "text-[var(--heading)] hover:bg-[var(--hero-bg)]/60 hover:text-[var(--heading)]",
+        destructive: "bg-[var(--accent)] text-white hover:bg-[#c93b40] shadow-sm",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-11 px-6 text-base",
+        default: "h-10 px-5 py-2",
+        sm: "h-8 px-3.5 text-xs",
+        lg: "h-11 px-6 text-sm",
         icon: "h-9 w-9",
       },
     },
@@ -46,17 +49,17 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = "Button";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold leading-tight transition-colors",
+  "inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-0.5 text-xs font-bold leading-tight transition-colors",
   {
     variants: {
       variant: {
-        default: "border-slate-200 bg-slate-100 text-slate-700",
-        primary: "border-blue-200 bg-blue-50 text-[#1D4ED8]",
+        default: "border-[#EDE8D5] bg-[var(--page-bg)] text-[var(--body-text)]",
+        primary: "border-[#f5c782] bg-[var(--hero-bg)] text-[var(--heading)]",
         success: "border-emerald-300 bg-emerald-50 text-emerald-800",
         warning: "border-amber-300 bg-amber-50 text-amber-900",
-        accent: "border-orange-300 bg-orange-50 text-orange-800",
-        destructive: "border-red-300 bg-red-50 text-red-800",
-        outline: "border-slate-300 bg-white text-slate-700",
+        accent: "border-[#f2b1b3] bg-[#fdebec] text-[var(--accent)]",
+        destructive: "border-red-300 bg-red-50 text-[var(--accent)]",
+        outline: "border-[#EDE8D5] bg-[var(--card-bg)] text-[var(--body-text)]",
       },
     },
     defaultVariants: {
@@ -82,7 +85,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-slate-200 bg-white text-[#0F172A] shadow-sm",
+        "rounded-lg border border-[#EFE9D8] bg-[var(--card-bg)] text-[var(--heading)] shadow-[0_10px_30px_-12px_rgba(31,35,64,0.1)]",
         className
       )}
       {...props}
@@ -109,7 +112,7 @@ export function CardTitle({
   return (
     <h2
       className={cn(
-        "text-base font-bold tracking-tight text-[#0F172A] flex items-center gap-2",
+        "text-base font-bold tracking-tight text-[var(--heading)] flex items-center gap-2",
         className
       )}
       {...props}
@@ -131,11 +134,10 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "flex min-h-[104px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-base text-[#0F172A] placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:border-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50 resize-none",
+      "flex min-h-[104px] w-full rounded-[4px] border border-[#DFD8C5] bg-[var(--card-bg)] px-3.5 py-3 text-sm text-[var(--heading)] placeholder:text-[#8A8B9A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:border-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50 resize-none",
       className
     )}
     {...props}
   />
 ));
 Textarea.displayName = "Textarea";
-

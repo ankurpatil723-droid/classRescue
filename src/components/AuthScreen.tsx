@@ -47,24 +47,24 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--page-bg)] px-4 py-10">
       <div className="w-full max-w-md space-y-6">
         {/* Brand header */}
         <div className="flex flex-col items-center text-center">
           <Logo className="h-14 w-14" />
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A]">
-            Class<span className="text-[#1D4ED8]">Rescue</span>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--heading)]">
+            Class<span className="text-[var(--primary)]">Rescue</span>
           </h1>
-          <p className="mt-1 text-sm font-medium text-slate-600">
+          <p className="mt-1 text-sm font-medium text-[var(--body-text)]">
             Fix today&apos;s timetable in seconds
           </p>
         </div>
 
-        <Card className="border-slate-200 shadow-md">
+        <Card className="border-[#EFE9D8] shadow-[0_12px_32px_-12px_rgba(31,35,64,0.12)]">
           <CardHeader className="space-y-3 pb-4">
             {/* Mode toggle */}
             <div
-              className="grid grid-cols-2 rounded-xl bg-slate-100 p-1"
+              className="grid grid-cols-2 rounded-[4px] bg-[var(--page-bg)] p-1 border border-[#EFE9D8]"
               role="tablist"
               aria-label="Authentication mode"
             >
@@ -73,10 +73,10 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 role="tab"
                 aria-selected={mode === "signup"}
                 onClick={() => switchMode("signup")}
-                className={`rounded-lg py-2 text-sm font-semibold transition-colors ${
+                className={`rounded-[4px] py-2 text-sm font-bold transition-colors ${
                   mode === "signup"
-                    ? "bg-white text-[#1D4ED8] shadow-sm"
-                    : "text-slate-600 hover:text-[#0F172A]"
+                    ? "bg-[var(--primary)] text-[var(--heading)] shadow-sm"
+                    : "text-[var(--body-text)] hover:text-[var(--heading)]"
                 }`}
               >
                 Create Account
@@ -86,10 +86,10 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 role="tab"
                 aria-selected={mode === "login"}
                 onClick={() => switchMode("login")}
-                className={`rounded-lg py-2 text-sm font-semibold transition-colors ${
+                className={`rounded-[4px] py-2 text-sm font-bold transition-colors ${
                   mode === "login"
-                    ? "bg-white text-[#1D4ED8] shadow-sm"
-                    : "text-slate-600 hover:text-[#0F172A]"
+                    ? "bg-[var(--primary)] text-[var(--heading)] shadow-sm"
+                    : "text-[var(--body-text)] hover:text-[var(--heading)]"
                 }`}
               >
                 Log In
@@ -102,7 +102,8 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   ? "Coordinator Registration"
                   : "Welcome back"}
               </CardTitle>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <div className="my-2 h-[3px] w-10 bg-[var(--accent)]" aria-hidden="true" />
+              <p className="text-xs text-[var(--body-text)]">
                 {mode === "signup"
                   ? "Enter your name, email, and password to open your timetable dashboard."
                   : "Sign in with your email and password to access your saved timetable."}
@@ -133,7 +134,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Prof. Rohan Patil"
-                      className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:border-[#1D4ED8]"
+                      className="h-11 w-full rounded-[4px] border border-[#DFD8C5] bg-[var(--card-bg)] pl-10 pr-3.5 text-sm text-[var(--heading)] placeholder:text-[#8A8B9A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:border-[var(--primary)]"
                     />
                   </div>
                 </div>
@@ -187,7 +188,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 6 characters"
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-10 text-sm text-[#0F172A] placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:border-[#1D4ED8]"
+                    className="h-11 w-full rounded-[4px] border border-[#DFD8C5] bg-[var(--card-bg)] pl-10 pr-10 text-sm text-[var(--heading)] placeholder:text-[#8A8B9A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:border-[var(--primary)]"
                   />
                   <button
                     type="button"

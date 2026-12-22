@@ -10,14 +10,15 @@ interface StudentNoticesProps {
 
 export function StudentNotices({ notices, onCopy }: StudentNoticesProps) {
   return (
-    <Card className="border-slate-200 shadow-sm">
+    <Card className="border-[#EFE9D8]">
       <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
         <div>
           <CardTitle>
-            <MessageSquare className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
+            <MessageSquare className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
             Student Notices
           </CardTitle>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <div className="my-1.5 h-[2px] w-8 bg-[var(--accent)]" aria-hidden="true" />
+          <p className="text-xs text-[var(--body-text)]">
             Template-based updates for applied changes only (&lt;300 chars).
           </p>
         </div>
@@ -95,7 +96,7 @@ export function StudentNotices({ notices, onCopy }: StudentNoticesProps) {
                     href={buildWhatsAppUrl(notice.text)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                    className="inline-flex h-8 items-center justify-center gap-1.5 rounded-[4px] border border-emerald-300 bg-emerald-50 px-3 text-xs font-bold text-emerald-800 transition-colors hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                   >
                     <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Share on WhatsApp

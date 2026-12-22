@@ -60,13 +60,14 @@ export function MessagePanel({
   const remaining = MAX_MESSAGE_LENGTH - message.length;
 
   return (
-    <Card className="border-slate-200 shadow-sm">
+    <Card className="border-[#EFE9D8]">
       <CardHeader>
         <CardTitle>
-          <Sparkles className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
+          <Sparkles className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
           What went wrong today?
         </CardTitle>
-        <p className="text-xs text-slate-600 sm:text-sm">
+        <div className="my-1.5 h-[2px] w-8 bg-[var(--accent)]" aria-hidden="true" />
+        <p className="text-xs text-[var(--body-text)] sm:text-sm">
           Type in English or Hinglish. The parser converts it to JSON; plain
           TypeScript schedules and validates everything.
         </p>
@@ -131,7 +132,7 @@ export function MessagePanel({
                 type="button"
                 disabled={isAnalysing}
                 onClick={() => handleChipClick(example)}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:border-[#1D4ED8] hover:bg-blue-50 hover:text-[#1D4ED8] disabled:opacity-50"
+                className="rounded-[4px] border border-[#EFE9D8] bg-[var(--page-bg)] px-2.5 py-1.5 text-left text-xs font-semibold text-[var(--heading)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--hero-bg)] disabled:opacity-50"
               >
                 {example}
               </button>
@@ -155,22 +156,22 @@ export function MessagePanel({
           <div
             role="region"
             aria-label="Clarification needed"
-            className="space-y-3 rounded-xl border-2 border-[#F97316] bg-orange-50/70 p-4 animate-fade-in"
+            className="space-y-3 rounded-lg border-2 border-[var(--primary)] bg-[var(--hero-bg)]/45 p-4 animate-fade-in"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-start gap-2">
                 <HelpCircle
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#F97316]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary)]"
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-orange-800">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--accent)]">
                     Clarification needed
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#0F172A]">
+                  <p className="mt-0.5 text-sm font-bold text-[var(--heading)]">
                     {clarification.parsed.question}
                   </p>
-                  <p className="mt-1 text-xs text-slate-600">
+                  <p className="mt-1 text-xs text-[var(--body-text)]">
                     Original: &ldquo;{clarification.originalMessage}&rdquo;
                   </p>
                 </div>
@@ -194,7 +195,7 @@ export function MessagePanel({
                       type="button"
                       disabled={isAnalysing}
                       onClick={() => onClarificationReply(opt)}
-                      className="rounded-lg border border-orange-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-sm transition-colors hover:border-[#1D4ED8] hover:bg-blue-50 hover:text-[#1D4ED8] disabled:opacity-50"
+                      className="rounded-[4px] border border-[var(--primary)] bg-[var(--card-bg)] px-3 py-1.5 text-xs font-bold text-[var(--heading)] shadow-sm transition-colors hover:bg-[var(--hero-bg)] disabled:opacity-50"
                     >
                       {opt}
                     </button>
@@ -209,7 +210,7 @@ export function MessagePanel({
                 onChange={(e) => setReplyInput(e.target.value)}
                 placeholder="Or type your answer..."
                 maxLength={120}
-                className="h-9 flex-1 rounded-lg border border-orange-300 bg-white px-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                className="h-9 flex-1 rounded-[4px] border border-[#DFD8C5] bg-[var(--card-bg)] px-3 text-sm text-[var(--heading)] placeholder:text-[#8A8B9A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               />
               <Button
                 type="submit"

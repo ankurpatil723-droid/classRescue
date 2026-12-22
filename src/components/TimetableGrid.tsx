@@ -198,11 +198,12 @@ export function TimetableGrid({
     );
 
   return (
-    <Card className="border-slate-200 shadow-sm">
+    <Card className="border-[#EFE9D8]">
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle>Today&apos;s Timetable</CardTitle>
-          <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
+          <div className="my-1.5 h-[2px] w-8 bg-[var(--accent)]" aria-hidden="true" />
+          <p className="text-xs text-[var(--body-text)] sm:text-sm">
             Live schedule for {displayClasses.join(", ")} (10:00–13:00)
           </p>
         </div>
@@ -215,7 +216,7 @@ export function TimetableGrid({
               size="sm"
               onClick={() => onGetTable()}
             >
-              <Table2 className="h-3.5 w-3.5 text-[#1D4ED8]" aria-hidden="true" />
+              <Table2 className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
               Get Table / Add Lecture
             </Button>
           )}
@@ -287,7 +288,7 @@ export function TimetableGrid({
                               onClick={() =>
                                 onGetTable({ periodId: p.id, className })
                               }
-                              className="flex min-h-[120px] w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-3 py-6 text-xs font-medium text-slate-500 transition-colors hover:border-[#1D4ED8] hover:bg-blue-50/60 hover:text-[#1D4ED8]"
+                              className="flex min-h-[120px] w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-[#DFD8C5] bg-[var(--page-bg)] px-3 py-6 text-xs font-semibold text-[var(--body-text)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--hero-bg)]/50 hover:text-[var(--heading)]"
                             >
                               <Plus className="h-4 w-4" aria-hidden="true" />
                               <span>Add lecture</span>

@@ -9,12 +9,13 @@ interface DisruptionHistoryProps {
 
 export function DisruptionHistory({ history }: DisruptionHistoryProps) {
   return (
-    <Card className="border-slate-200 shadow-sm">
+    <Card className="border-[#EFE9D8]">
       <CardHeader>
         <CardTitle>
-          <History className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
+          <History className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
           Disruption History ({history.length})
         </CardTitle>
+        <div className="my-1.5 h-[2px] w-8 bg-[var(--accent)]" aria-hidden="true" />
       </CardHeader>
       <CardContent>
         {history.length === 0 ? (
