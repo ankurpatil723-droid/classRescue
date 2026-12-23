@@ -10,10 +10,13 @@ import { ResourcesDrawer } from "./components/ResourcesDrawer";
 import { ResultPanel } from "./components/ResultPanel";
 import { StudentNotices } from "./components/StudentNotices";
 import { TimetableGrid } from "./components/TimetableGrid";
+import { UsersPanel } from "./components/UsersPanel";
 import {
-  clearSession,
+  fetchActiveSession,
   getCurrentSession,
   getUserStorageKey,
+  signOutAccount,
+  subscribeToAuthChanges,
   type AuthUser,
 } from "./lib/auth";
 import {
@@ -106,6 +109,7 @@ import { validateTimetable } from "./lib/validator";
 
     export default function App() {
       const [user, setUser] = useState<AuthUser | null>(() => getCurrentSession());
+      const [authChecked, setAuthChecked] = useState(false);
       const [showAuth, setShowAuth] = useState(false);
       const [state, setState] = useState<AppState>(() => {
         const existing = getCurrentSession();
@@ -129,6 +133,38 @@ import { validateTimetable } from "./lib/validator";
       const [toast, setToast] = useState<ToastMessage | null>(null);
       const toastTimerRef = useRef<number | null>(null);
       const highlightTimerRef = useRef<number | null>(null);
+
+      // Hydrate session and keep user email synced via Supabase onAuthStateChange
+      useEffect(() => {
+        let active = true;
+
+        void fetchActiveSession().then((sessionUser) => {
+          if (!active) return;
+          setUser(sessionUser);
+          if (sessionUser) {
+            setState(loadStateForUser(sessionUser.email));
+          }
+          setAuthChecked(true);
+        });
+
+        const unsubscribe = subscribeToAuthChanges((nextUser) => {
+          setUser(nextUser);
+          if (nextUser) {
+            setShowAuth(false);
+            setState(loadStateForUser(nextUser.email));
+          } else {
+            setProposal(null);
+            setClarification(null);
+            setDrawerOpen(false);
+            setGetTableOpen(false);
+          }
+        });
+
+        return () => {
+          active = false;
+          unsubscribe();
+        };
+      }, []);
 
       // Persist user-scoped state to localStorage on every update
       useEffect(() => {
@@ -177,8 +213,8 @@ import { validateTimetable } from "./lib/validator";
       [showToast]
     );
 
-    const handleSignOut = useCallback(() => {
-      clearSession();
+    const handleSignOut = useCallback(async () => {
+      await signOutAccount();
       setUser(null);
       setShowAuth(false);
       setProposal(null);
@@ -187,7 +223,8 @@ import { validateTimetable } from "./lib/validator";
       setMessage("");
       setDrawerOpen(false);
       setGetTableOpen(false);
-    }, []);
+      showToast("Signed out.", "info");
+    }, [showToast]);
 
     const todayLabel = useMemo(() => {
       return new Intl.DateTimeFormat("en-IN", {
@@ -457,6 +494,14 @@ import { validateTimetable } from "./lib/validator";
     [showToast]
   );
 
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--page-bg)] text-sm font-semibold text-[var(--heading)]">
+        Checking session...
+      </div>
+    );
+  }
+
   if (!user) {
     if (!showAuth) {
       return (
@@ -521,6 +566,9 @@ import { validateTimetable } from "./lib/validator";
                 onDiscard={() => setProposal(null)}
               />
             )}
+
+            {/* Visible only when logged in */}
+            <UsersPanel currentUserEmail={user.email} />
           </div>
 
           {/* Right column: Timetable Grid + Notices + History */}

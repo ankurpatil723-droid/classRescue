@@ -115,11 +115,12 @@ export function Header({
           </Button>
 
           <div
-            className="hidden items-center gap-1.5 rounded-[4px] border border-[#EFE9D8] bg-[var(--card-bg)] px-2.5 py-1 text-xs font-bold text-[var(--heading)] md:inline-flex"
+            className="inline-flex max-w-[210px] items-center gap-1.5 rounded-[4px] border border-[#EFE9D8] bg-[var(--card-bg)] px-2.5 py-1 text-xs font-bold text-[var(--heading)]"
             title={user.email}
+            data-testid="navbar-user-email"
           >
-            <UserCircle2 className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
-            <span className="max-w-[120px] truncate">{user.name}</span>
+            <UserCircle2 className="h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden="true" />
+            <span className="truncate">{user.email}</span>
           </div>
 
           <Button

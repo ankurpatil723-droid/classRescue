@@ -15,11 +15,13 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setInfo(null);
     setIsSubmitting(true);
 
     try {
@@ -30,6 +32,15 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
 
       if (!result.ok) {
         setError(result.error);
+        return;
+      }
+
+      if (result.needsEmailConfirmation) {
+        setInfo(
+          `Account created for ${result.user.email}. Check your email to confirm your account, then log in.`
+        );
+        setMode("login");
+        setPassword("");
         return;
       }
 
@@ -44,6 +55,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   function switchMode(next: "signup" | "login") {
     setMode(next);
     setError(null);
+    setInfo(null);
   }
 
   return (
@@ -160,7 +172,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="coordinator@college.edu"
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:border-[#1D4ED8]"
+                    className="h-11 w-full rounded-[4px] border border-[#DFD8C5] bg-[var(--card-bg)] pl-10 pr-3.5 text-sm text-[var(--heading)] placeholder:text-[#8A8B9A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:border-[var(--primary)]"
                   />
                 </div>
               </div>
@@ -205,10 +217,19 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 </div>
               </div>
 
+              {info && (
+                <div
+                  role="status"
+                  className="rounded-[4px] border border-emerald-300 bg-emerald-50 p-3 text-xs font-medium text-emerald-900"
+                >
+                  {info}
+                </div>
+              )}
+
               {error && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-800"
+                  className="flex items-start gap-2 rounded-[4px] border border-red-200 bg-red-50 p-3 text-xs font-medium text-[var(--accent)]"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{error}</span>
@@ -234,9 +255,9 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               </Button>
             </form>
 
-            <p className="mt-4 text-center text-[11px] text-slate-500">
-              Accounts and timetables are saved locally in this browser.
-              Passwords are stored as salted SHA-256 hashes.
+            <p className="mt-4 text-center text-[11px] text-[var(--body-text)]">
+              Authenticated securely via Supabase Auth using your public anon key.
+              Timetable changes sync locally in this browser.
             </p>
           </CardContent>
         </Card>

@@ -1,9 +1,16 @@
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "./supabase";
+
 export interface AuthUser {
   id: string;
   name: string;
   email: string;
   createdAt: string;
 }
+
+export type AuthResult =
+  | { ok: true; user: AuthUser; needsEmailConfirmation?: boolean }
+  | { ok: false; error: string };
 
 interface StoredAccount {
   id: string;
@@ -21,8 +28,27 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+export function mapSupabaseUser(user: User): AuthUser {
+  const email = user.email ?? "";
+  const metaName =
+    typeof user.user_metadata?.name === "string"
+      ? user.user_metadata.name.trim()
+      : typeof user.user_metadata?.full_name === "string"
+      ? user.user_metadata.full_name.trim()
+      : "";
+  return {
+    id: user.id,
+    name: metaName || email.split("@")[0] || "Coordinator",
+    email,
+    createdAt: user.created_at ?? new Date().toISOString(),
+  };
+}
+
 function generateSalt(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.getRandomValues === "function"
+  ) {
     const bytes = new Uint8Array(16);
     crypto.getRandomValues(bytes);
     return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
@@ -39,7 +65,6 @@ async function hashPassword(password: string, salt: string): Promise<string> {
       b.toString(16).padStart(2, "0")
     ).join("");
   }
-  // Simple fallback hash for environments without Web Crypto subtle API
   let hash = 5381;
   for (let i = 0; i < input.length; i++) {
     hash = (hash * 33) ^ input.charCodeAt(i);
@@ -72,6 +97,7 @@ function toPublicUser(account: StoredAccount): AuthUser {
 }
 
 export function getCurrentSession(): AuthUser | null {
+  if (supabase) return null;
   try {
     const raw = window.localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
@@ -88,8 +114,38 @@ export function getCurrentSession(): AuthUser | null {
   }
 }
 
+export async function fetchActiveSession(): Promise<AuthUser | null> {
+  if (!supabase) return getCurrentSession();
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data.session?.user) return null;
+  return mapSupabaseUser(data.session.user);
+}
+
+export function subscribeToAuthChanges(
+  onChange: (user: AuthUser | null) => void
+): () => void {
+  if (!supabase) {
+    return () => {};
+  }
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    onChange(session?.user ? mapSupabaseUser(session.user) : null);
+  });
+  return () => {
+    data.subscription.unsubscribe();
+  };
+}
+
 export function saveSession(user: AuthUser): void {
+  if (supabase) return;
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+}
+
+export async function signOutAccount(): Promise<void> {
+  if (supabase) {
+    await supabase.auth.signOut();
+    return;
+  }
+  window.localStorage.removeItem(SESSION_KEY);
 }
 
 export function clearSession(): void {
@@ -100,26 +156,66 @@ export async function signUpAccount(params: {
   name: string;
   email: string;
   password: string;
-}): Promise<{ ok: true; user: AuthUser } | { ok: false; error: string }> {
+}): Promise<AuthResult> {
   const name = params.name.trim();
   const email = normalizeEmail(params.email);
   const password = params.password;
 
   if (name.length < 2) {
-    return { ok: false, error: "Please enter your full name (at least 2 characters)." };
+    return {
+      ok: false,
+      error: "Please enter your full name (at least 2 characters).",
+    };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { ok: false, error: "Please enter a valid email address." };
   }
   if (password.length < 6) {
-    return { ok: false, error: "Password must be at least 6 characters long." };
+    return {
+      ok: false,
+      error: "Password must be at least 6 characters long.",
+    };
   }
 
+  // Real Supabase Auth (uses anon/publishable key only — never service_role)
+  if (supabase) {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo:
+          typeof window !== "undefined" ? window.location.origin : undefined,
+        data: { name, full_name: name },
+      },
+    });
+
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+
+    if (!data.user) {
+      return { ok: false, error: "Sign up succeeded, but no user was returned." };
+    }
+
+    const mapped = mapSupabaseUser(data.user);
+    if (!data.session) {
+      return {
+        ok: true,
+        user: mapped,
+        needsEmailConfirmation: true,
+      };
+    }
+
+    return { ok: true, user: mapped };
+  }
+
+  // Offline local fallback (only when Supabase env vars are not configured)
   const accounts = loadAccounts();
   if (accounts.some((a) => normalizeEmail(a.email) === email)) {
     return {
       ok: false,
-      error: "An account with this email already exists. Please log in instead.",
+      error:
+        "An account with this email already exists. Please log in instead.",
     };
   }
 
@@ -144,7 +240,7 @@ export async function signUpAccount(params: {
 export async function logInAccount(params: {
   email: string;
   password: string;
-}): Promise<{ ok: true; user: AuthUser } | { ok: false; error: string }> {
+}): Promise<AuthResult> {
   const email = normalizeEmail(params.email);
   const password = params.password;
 
@@ -152,12 +248,41 @@ export async function logInAccount(params: {
     return { ok: false, error: "Please enter both email and password." };
   }
 
+  // Real Supabase Auth (uses anon/publishable key only — never service_role)
+  if (supabase) {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      if (
+        error.code === "invalid_credentials" ||
+        /invalid login credentials/i.test(error.message)
+      ) {
+        return {
+          ok: false,
+          error: "Wrong email or password. New here? Create an account.",
+        };
+      }
+      return { ok: false, error: error.message };
+    }
+
+    if (!data.user) {
+      return { ok: false, error: "Login failed. Please try again." };
+    }
+
+    return { ok: true, user: mapSupabaseUser(data.user) };
+  }
+
+  // Offline local fallback (only when Supabase env vars are not configured)
   const accounts = loadAccounts();
   const account = accounts.find((a) => normalizeEmail(a.email) === email);
   if (!account) {
     return {
       ok: false,
-      error: "No account found with this email. Please create an account first.",
+      error:
+        "No account found with this email. Please create an account first.",
     };
   }
 
@@ -174,4 +299,3 @@ export async function logInAccount(params: {
 export function getUserStorageKey(email: string): string {
   return `classrescue_state_v2_${normalizeEmail(email)}`;
 }
-
